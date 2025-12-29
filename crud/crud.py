@@ -55,13 +55,13 @@ class DatabaseApi:
     def get_info_user(self, user_id: int):
         user = self.db.query(models.User).filter(models.User.id == user_id).first()
         if not user:
-            raise HTTPException(status_code=404, detail="User not found")
+            return None
         return user
 
     def update_user(self, user_id: int, user_name: str = None, pass_word: str = None):
         user = self.db.query(models.User).filter(models.User.id == user_id).first()
         if not user:
-            raise HTTPException(status_code=404, detail="User not found")
+            return None
 
         if user_name is not None:
             user.username = user_name
@@ -75,7 +75,7 @@ class DatabaseApi:
     def delete_user(self, user_id: int):
         user = self.db.query(models.User).filter(models.User.id == user_id).first()
         if not user:
-            raise HTTPException(status_code=404, detail="User not found")
+            return None
         self.db.delete(user)
         self.db.commit()
         return {"detail": "User deleted successfully"}

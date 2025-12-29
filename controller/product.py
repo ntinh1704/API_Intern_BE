@@ -23,12 +23,13 @@ def get_list_product(
 def get_product_id(product_id: uuid.UUID, current_user=Depends(get_current_user)):
     db_api = DatabaseApi(current_user)
 
-    product_found = db_api.get_product_id(product_id)
+    result = db_api.get_product_id(product_id)
 
-    if product_found is None:
+    if result is None:
         raise HTTPException(status_code=404, detail="Product not found")
 
-    return product_found
+    return result
+
 
 def create_product(
     data: ProductCreate,
@@ -41,18 +42,17 @@ def create_product(
     else:
         category_id = None
 
-    if data.category is not None:
-        category_name = data.category.name
-    else:
-        category_name = None
-
-    return db_api.create_product(
+    result = db_api.create_product(
         name=data.name,
         description=data.description,
         price=data.price,
         category_id=category_id,
-        category_name=category_name,
     )
+
+    if result is None:
+        raise HTTPException(status_code=404, detail="Category not found")
+
+    return result
 
 
 def update_product(
@@ -66,7 +66,7 @@ def update_product(
     else:
         category_id = None
 
-    return db_api.update_product(
+    result = db_api.update_product(
         product_id=data.id,
         name=data.name,
         description=data.description,
@@ -74,10 +74,23 @@ def update_product(
         category_id=category_id,
     )
 
+    if result is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+
+    if result == "CATEGORY_NOT_FOUND":
+        raise HTTPException(status_code=404, detail="Category not found")
+
+    return result
+
 
 def delete_product(
     product_id: str,
     current_user=Depends(get_current_user),
 ):
     db_api = DatabaseApi(current_user)
-    return db_api.delete_product(product_id)
+    result = db_api.delete_product(product_id)
+
+    if result is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+
+    return result

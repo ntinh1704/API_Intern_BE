@@ -57,14 +57,14 @@ class DatabaseApi:
         category_id: uuid.UUID,
     ):
 
-        if category_id:
+        if category_id is not None:
             category = (
                 self.db.query(models.Category)
                 .filter(models.Category.id == category_id)
                 .first()
             )
             if not category:
-                raise HTTPException(404, "Category not found")
+                return None
         else:
             category = None
 
@@ -94,7 +94,7 @@ class DatabaseApi:
             .first()
         )
         if not product:
-            raise HTTPException(status_code=404, detail="Product not found")
+            return None
 
         if name is not None:
             product.name = name
@@ -110,7 +110,7 @@ class DatabaseApi:
                 .first()
             )
             if not category:
-                raise HTTPException(status_code=404, detail="Category not found")
+                return "CATEGORY_NOT_FOUND"
 
             product.category_id = category.id
 
@@ -125,7 +125,7 @@ class DatabaseApi:
             .first()
         )
         if not product:
-            raise HTTPException(status_code=404, detail="Product not found")
+            return None
 
         self.db.delete(product)
         self.db.commit()

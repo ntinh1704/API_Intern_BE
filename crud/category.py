@@ -31,13 +31,16 @@ class DatabaseApi:
             for record in data
         ]
         return rc, total
-    
+
     def get_category_id(self, category_id: uuid.UUID):
-        category = self.db.query(models.Category).filter(models.Category.id == category_id).first()
+        category = (
+            self.db.query(models.Category)
+            .filter(models.Category.id == category_id)
+            .first()
+        )
         if not category:
             return None
         return category
-            
 
     def create_category(self, name: str):
         category = models.Category(
@@ -49,14 +52,14 @@ class DatabaseApi:
         self.db.refresh(category)
         return category
 
-    def update_category(self, category_id: str, name: str):
+    def update_category(self, category_id: uuid.UUID, name: str):
         category = (
             self.db.query(models.Category)
             .filter(models.Category.id == category_id)
             .first()
         )
         if not category:
-            raise HTTPException(status_code=404, detail="Category not found")
+            return None
         if name is not None:
             category.name = name
 
@@ -71,11 +74,11 @@ class DatabaseApi:
             .first()
         )
         if not category:
-            raise HTTPException(status_code=404, detail=("Category not found"))
-        
+            return None
+
         if category.products and len(category.products) > 0:
-            raise HTTPException(status_code=400, detail="Cannot delete category because it has product")
-        
+            return "CATEGORY_HAS_PRODUCTS"
+
         self.db.delete(category)
         self.db.commit()
         return {"detail": "Category deleted successfully"}

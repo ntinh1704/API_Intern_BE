@@ -26,11 +26,8 @@ def login_user(data: LoginRequest, db: Session = Depends(get_db)) -> LoginRespon
 
 def create_user(user_data: UserCreate, current_user=Depends(get_current_user)):
     db_api = DatabaseApi(current_user)
-    db_session = db_api.db
 
-    existing = (
-        db_session.query(User).filter(User.username == user_data.username).first()
-    )
+    existing = db_api.db.query(User).filter(User.username == user_data.username).first()
     if existing:
         raise HTTPException(status_code=400, detail="Username already exists")
 
@@ -59,7 +56,10 @@ def get_info_user(
     current_user=Depends(get_current_user),
 ):
     db_api = DatabaseApi(current_user)
-    return db_api.get_info_user(user_id)
+    user_found_id = db_api.get_info_user(user_id)
+    if user_found_id is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user_found_id
 
 
 def update_user(
@@ -67,11 +67,12 @@ def update_user(
     current_user=Depends(get_current_user),
 ):
     db_api = DatabaseApi(current_user)
-    return db_api.update_user(
-        user_id=data.id,
-        user_name=data.username,
-        pass_word=data.password,
+    user_update = db_api.update_user(
+        user_id=data.id, user_name=data.username, pass_word=data.password
     )
+    if user_update is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user_update
 
 
 def delete_user(
@@ -79,4 +80,9 @@ def delete_user(
     current_user=Depends(get_current_user),
 ):
     db_api = DatabaseApi(current_user)
-    return db_api.delete_user(user_id)
+    result = db_api.delete_user(user_id)
+
+    if result is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    return result
