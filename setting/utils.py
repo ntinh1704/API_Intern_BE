@@ -43,8 +43,15 @@ def get_current_user(
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
+    # user_id có thể là str (do lúc tạo token bạn đang str(user.id)).
+    # Ép kiểu an toàn để truy vấn theo cột Integer.
+    try:
+        user_id_int = int(user_id)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=401, detail="Invalid token payload")
+
     
-    user = db.query(User).filter(User.id == user_id).first()
+    user = db.query(User).filter(User.id == user_id_int).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 

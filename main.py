@@ -1,7 +1,8 @@
 from fastapi import FastAPI
+from controller import category
 from db import models
 from db.database import engine
-from router import user
+from router import product, user, category
 from setting.config import settings
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -10,6 +11,10 @@ models.Base.metadata.create_all(bind=engine)
 app = FastAPI(title=settings.APP_NAME, debug=settings.APP_DEBUG)
 
 app.include_router(user.router)
+
+app.include_router(product.router)
+
+app.include_router(category.router)
 
 app.add_middleware(
     CORSMiddleware,
